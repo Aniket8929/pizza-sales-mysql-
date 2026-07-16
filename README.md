@@ -1,296 +1,279 @@
-🍕 Pizza Sales SQL Analysis Project
-📌 Project Overview
+# 🍕 Pizza Sales SQL Analysis Project
 
-This project analyzes a Pizza Sales dataset using MySQL to answer 50 real-world business questions. It demonstrates SQL skills including Joins, Aggregations, Subqueries, CTEs, Window Functions, and KPI Analysis.
+![SQL](https://img.shields.io/badge/SQL-MySQL_8.0-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Complete-brightgreen?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 
-🛠️ Technologies Used
-MySQL 8.0
-MySQL Workbench
-SQL
-Window Functions
-Common Table Expressions (CTEs)
-Aggregate Functions
-Joins
-Subqueries
-📊 Business Questions & SQL Solutions (1–10)
-Question 1
-Business Question
+A comprehensive SQL portfolio project that analyzes a pizza restaurant's sales data to answer **40 real-world business questions** — from basic revenue metrics to advanced window-function analytics.
 
-What is the total revenue generated?
+---
 
-SQL Query
+## 📌 Project Overview
+
+This project uses **MySQL** to explore a Pizza Sales dataset and derive actionable business insights. It's designed to demonstrate practical, end-to-end SQL proficiency across four levels of complexity: basic aggregation, intermediate KPIs, time-based trend analysis, and advanced analytical queries using CTEs and window functions.
+
+## 🛠️ Technologies Used
+
+- MySQL 8.0
+- MySQL Workbench
+- SQL (Joins, Subqueries, Aggregate Functions)
+- Common Table Expressions (CTEs)
+- Window Functions (`RANK`, `LAG`, `SUM() OVER`)
+- KPI & Business Analysis
+
+## 🗂️ Dataset Schema
+
+The queries reference four related tables:
+
+| Table | Description |
+|---|---|
+| `orders` | Order-level data — `order_id`, `date`, `time` |
+| `order_details` | Line items per order — `order_id`, `pizza_id`, `quantity` |
+| `pizzas` | Pizza SKUs — `pizza_id`, `pizza_type_id`, `size`, `price` |
+| `pizza_types` | Pizza metadata — `pizza_type_id`, `name`, `category`, `ingredients` |
+
+**Relationships:** `orders` → `order_details` → `pizzas` → `pizza_types`
+
+## 📑 Table of Contents
+
+- [Part 1 — Basic Metrics (Q1–10)](#part-1--basic-metrics-q1-10)
+- [Part 2 — Intermediate Analysis (Q11–20)](#part-2--intermediate-analysis-q11-20)
+- [Part 3 — Time & Trend Analysis (Q15–20)](#part-3--time--trend-analysis)
+- [Part 4 — Advanced Analytics (Q21–40)](#part-4--advanced-analytics-q21-40)
+- [Key Business Insights Summary](#-key-business-insights-summary)
+- [How to Use](#-how-to-use)
+- [License](#-license)
+
+---
+
+## Part 1 — Basic Metrics (Q1–10)
+
+<details>
+<summary><b>Q1. What is the total revenue generated?</b></summary>
+
+```sql
 SELECT
-    ROUND(SUM(p.price * od.quantity),2) AS total_revenue
+    ROUND(SUM(p.price * od.quantity), 2) AS total_revenue
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id;
-Result
+    ON p.pizza_id = od.pizza_id;
+```
 
-Returns the total revenue generated from all pizza sales.
+**Insight:** Measures overall business performance; the primary sales KPI.
+</details>
 
-Business Insight
-Measures the overall business performance.
-Used as the primary sales KPI.
-Question 2
-Business Question
+<details>
+<summary><b>Q2. How many total orders were placed?</b></summary>
 
-How many total orders were placed?
-
-SQL Query
+```sql
 SELECT
-COUNT(DISTINCT order_id) AS total_orders
+    COUNT(DISTINCT order_id) AS total_orders
 FROM orders;
-Result
+```
 
-Returns the total number of unique customer orders.
+**Insight:** Shows customer demand and feeds into Average Order Value calculations.
+</details>
 
-Business Insight
-Shows customer demand.
-Helps calculate Average Order Value (AOV).
-Question 3
-Business Question
+<details>
+<summary><b>Q3. How many pizzas were sold?</b></summary>
 
-How many pizzas were sold?
-
-SQL Query
+```sql
 SELECT
-SUM(quantity) AS total_pizzas_sold
+    SUM(quantity) AS total_pizzas_sold
 FROM order_details;
-Result
+```
 
-Returns the total number of pizzas sold.
+**Insight:** Helps estimate inventory requirements and measures product demand.
+</details>
 
-Business Insight
-Helps estimate inventory requirements.
-Measures product demand.
-Question 4
-Business Question
+<details>
+<summary><b>Q4. What is the Average Order Value (AOV)?</b></summary>
 
-What is the Average Order Value (AOV)?
+**Formula:** `AOV = Total Revenue / Total Orders`
 
-Formula
-Average Order Value = Total Revenue / Total Orders
-SQL Query
+```sql
 SELECT
-ROUND(
-SUM(od.quantity * p.price) /
-COUNT(DISTINCT od.order_id),
-2
-) AS average_order_value
+    ROUND(
+        SUM(od.quantity * p.price) / COUNT(DISTINCT od.order_id),
+        2
+    ) AS average_order_value
 FROM order_details od
 JOIN pizzas p
-ON od.pizza_id = p.pizza_id;
-Result
+    ON od.pizza_id = p.pizza_id;
+```
 
-Returns the average revenue generated from each order.
+**Insight:** A key business KPI — higher AOV indicates customers spend more per transaction.
+</details>
 
-Business Insight
-One of the most important business KPIs.
-Higher AOV indicates customers spend more per transaction.
-Question 5
-Business Question
+<details>
+<summary><b>Q5. What is the average number of pizzas sold per order?</b></summary>
 
-What is the average number of pizzas sold per order?
+**Formula:** `Avg Pizzas per Order = Total Pizzas Sold / Total Orders`
 
-Formula
-Average Pizzas per Order = Total Pizzas Sold / Total Orders
-SQL Query
+```sql
 SELECT
-ROUND(
-SUM(quantity) /
-COUNT(DISTINCT order_id),
-2
-) AS average_pizzas_per_order
+    ROUND(
+        SUM(quantity) / COUNT(DISTINCT order_id),
+        2
+    ) AS average_pizzas_per_order
 FROM order_details;
-Result
+```
 
-Returns the average number of pizzas purchased in each order.
+**Insight:** Helps understand buying behavior and inform bundle/combo offers.
+</details>
 
-Business Insight
-Helps understand customer buying behavior.
-Useful for bundle and combo offers.
-Question 6
-Business Question
+<details>
+<summary><b>Q6. Which pizza category generated the highest total revenue?</b></summary>
 
-Which pizza category generated the highest total revenue?
-
-SQL Query
+```sql
 SELECT
-pt.category,
-ROUND(SUM(p.price * od.quantity),2) AS total_revenue
+    pt.category,
+    ROUND(SUM(p.price * od.quantity), 2) AS total_revenue
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 JOIN pizza_types pt
-ON p.pizza_type_id = pt.pizza_type_id
+    ON p.pizza_type_id = pt.pizza_type_id
 GROUP BY pt.category
 ORDER BY total_revenue DESC;
-Result
+```
 
-Returns revenue generated by each pizza category.
+**Insight:** Identifies the most profitable category to prioritize in marketing.
+</details>
 
-Business Insight
-Identifies the most profitable pizza category.
-Helps prioritize marketing and promotions.
-Question 7
-Business Question
+<details>
+<summary><b>Q7. Which pizza size generated the highest revenue?</b></summary>
 
-Which pizza size generated the highest revenue?
-
-SQL Query
+```sql
 SELECT
-p.size,
-ROUND(SUM(p.price * od.quantity),2) AS total_revenue
+    p.size,
+    ROUND(SUM(p.price * od.quantity), 2) AS total_revenue
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 GROUP BY p.size
 ORDER BY total_revenue DESC;
-Result
+```
 
-Returns revenue generated by each pizza size.
+**Insight:** Useful for pricing and inventory decisions by size.
+</details>
 
-Business Insight
-Shows which pizza size contributes most to sales.
-Useful for pricing and inventory decisions.
-Question 8
-Business Question
+<details>
+<summary><b>Q8. What are the Top 5 highest revenue-generating pizzas?</b></summary>
 
-What are the Top 5 highest revenue-generating pizzas?
-
-SQL Query
+```sql
 SELECT
-pt.name,
-ROUND(SUM(od.quantity * p.price),2) AS total_revenue
+    pt.name,
+    ROUND(SUM(od.quantity * p.price), 2) AS total_revenue
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 JOIN pizza_types pt
-ON p.pizza_type_id = pt.pizza_type_id
+    ON p.pizza_type_id = pt.pizza_type_id
 GROUP BY pt.name
 ORDER BY total_revenue DESC
 LIMIT 5;
-Result
+```
 
-Returns the top five pizzas ranked by revenue.
+**Insight:** Identifies premium-performing products for promotions and menu optimization.
+</details>
 
-Business Insight
-Identifies premium-performing products.
-Useful for promotions and menu optimization.
-Question 9
-Business Question
+<details>
+<summary><b>Q9. Which pizza category sold the highest number of pizzas?</b></summary>
 
-Which pizza category sold the highest number of pizzas?
-
-SQL Query
+```sql
 SELECT
-pt.category,
-SUM(od.quantity) AS total_pizzas_sold
+    pt.category,
+    SUM(od.quantity) AS total_pizzas_sold
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 JOIN pizza_types pt
-ON p.pizza_type_id = pt.pizza_type_id
+    ON p.pizza_type_id = pt.pizza_type_id
 GROUP BY pt.category
 ORDER BY total_pizzas_sold DESC
 LIMIT 1;
-Result
+```
 
-Returns the category with the highest sales volume.
+**Insight:** Reveals the most popular category, aiding inventory and production planning.
+</details>
 
-Business Insight
-Reveals the most popular pizza category.
-Helps with inventory and production planning.
-Question 10
-Business Question
+<details>
+<summary><b>Q10. Which pizza size sold the highest number of pizzas?</b></summary>
 
-Which pizza size sold the highest number of pizzas?
-
-SQL Query
+```sql
 SELECT
-p.size,
-SUM(od.quantity) AS total_pizzas_sold
+    p.size,
+    SUM(od.quantity) AS total_pizzas_sold
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 GROUP BY p.size
 ORDER BY total_pizzas_sold DESC
 LIMIT 1;
-Result
+```
 
-Returns the most frequently ordered pizza size.
+**Insight:** Determines customer size preferences to support stock planning.
+</details>
 
-Business Insight
-Helps determine customer size preferences.
-Supports stock planning and pricing strategies.
+---
 
+## Part 2 — Intermediate Analysis (Q11–20)
 
-Question 11
-Business Question
+<details>
+<summary><b>Q11. What are the Top 10 best-selling pizzas by quantity sold?</b></summary>
 
-What are the Top 10 best-selling pizzas based on quantity sold?
-
-SQL Query
+```sql
 SELECT
     pt.name,
     SUM(od.quantity) AS total_pizzas_sold
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 JOIN pizza_types pt
-ON p.pizza_type_id = pt.pizza_type_id
+    ON p.pizza_type_id = pt.pizza_type_id
 GROUP BY pt.name
 ORDER BY total_pizzas_sold DESC
 LIMIT 10;
-Result
+```
 
-Returns the top 10 pizzas with the highest sales quantity.
+**Insight:** Identifies customer favorites; optimizes inventory and menu planning.
+</details>
 
-Business Insight
-Identifies customer favorites.
-Helps optimize inventory and menu planning.
-Question 12
-Business Question
+<details>
+<summary><b>Q12. Which pizzas generated above-average revenue?</b></summary>
 
-Which pizzas generated above-average revenue?
-
-SQL Query
+```sql
 SELECT
     pt.name,
     SUM(od.quantity * p.price) AS total_revenue
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 JOIN pizza_types pt
-ON p.pizza_type_id = pt.pizza_type_id
+    ON p.pizza_type_id = pt.pizza_type_id
 GROUP BY pt.name
 HAVING SUM(od.quantity * p.price) >
 (
     SELECT AVG(revenue)
-    FROM
-    (
-        SELECT
-            SUM(od2.quantity * p2.price) AS revenue
+    FROM (
+        SELECT SUM(od2.quantity * p2.price) AS revenue
         FROM pizzas p2
         JOIN order_details od2
-        ON p2.pizza_id = od2.pizza_id
+            ON p2.pizza_id = od2.pizza_id
         GROUP BY p2.pizza_id
     ) AS avg_revenue
 )
 ORDER BY total_revenue DESC;
-Result
+```
 
-Returns pizzas generating revenue above the overall average.
+**Insight:** Highlights high-performing products worth featuring in premium promotions.
+</details>
 
-Business Insight
-Highlights high-performing products.
-Useful for premium promotions.
-Question 13
-Business Question
+<details>
+<summary><b>Q13. What percentage of total revenue does each pizza category contribute?</b></summary>
 
-What percentage of total revenue does each pizza category contribute?
-
-SQL Query
+```sql
 SELECT
     pt.category,
     ROUND(
@@ -299,55 +282,45 @@ SELECT
             SELECT SUM(od2.quantity * p2.price)
             FROM pizzas p2
             JOIN order_details od2
-            ON p2.pizza_id = od2.pizza_id
+                ON p2.pizza_id = od2.pizza_id
         ),
         2
     ) AS revenue_percentage
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 JOIN pizza_types pt
-ON p.pizza_type_id = pt.pizza_type_id
+    ON p.pizza_type_id = pt.pizza_type_id
 GROUP BY pt.category
 ORDER BY revenue_percentage DESC;
-Result
+```
 
-Returns each category's contribution to total revenue.
+**Insight:** Reveals revenue distribution to guide strategic category investment.
+</details>
 
-Business Insight
-Helps understand revenue distribution.
-Supports strategic investment in product categories.
-Question 14
-Business Question
+<details>
+<summary><b>Q14. Rank all pizzas based on total revenue generated.</b></summary>
 
-Rank all pizzas based on total revenue generated.
-
-SQL Query
+```sql
 SELECT
     pt.name,
     SUM(od.quantity * p.price) AS total_revenue,
-    RANK() OVER(
-        ORDER BY SUM(od.quantity * p.price) DESC
-    ) AS revenue_rank
+    RANK() OVER (ORDER BY SUM(od.quantity * p.price) DESC) AS revenue_rank
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 JOIN pizza_types pt
-ON p.pizza_type_id = pt.pizza_type_id
+    ON p.pizza_type_id = pt.pizza_type_id
 GROUP BY pt.name;
-Result
+```
 
-Ranks every pizza by revenue.
+**Insight:** Quickly identifies top and low performers for sales analysis.
+</details>
 
-Business Insight
-Quickly identifies top and low performers.
-Useful for sales analysis.
-Question 15
-Business Question
+<details>
+<summary><b>Q15. Which hour of the day receives the highest number of orders?</b></summary>
 
-Which hour of the day receives the highest number of orders?
-
-SQL Query
+```sql
 SELECT
     HOUR(time) AS order_hour,
     COUNT(order_id) AS total_orders
@@ -355,19 +328,15 @@ FROM orders
 GROUP BY HOUR(time)
 ORDER BY total_orders DESC
 LIMIT 1;
-Result
+```
 
-Returns the busiest hour.
+**Insight:** Helps schedule staff efficiently and plan deliveries.
+</details>
 
-Business Insight
-Helps schedule staff efficiently.
-Useful for delivery planning.
-Question 16
-Business Question
+<details>
+<summary><b>Q16. Which day of the week receives the highest number of orders?</b></summary>
 
-Which day of the week receives the highest number of orders?
-
-SQL Query
+```sql
 SELECT
     DAYNAME(date) AS day_name,
     COUNT(order_id) AS total_orders
@@ -375,142 +344,116 @@ FROM orders
 GROUP BY DAYNAME(date), WEEKDAY(date)
 ORDER BY total_orders DESC
 LIMIT 1;
-Result
+```
 
-Returns the busiest weekday.
+**Insight:** Identifies peak business days for workforce scheduling.
+</details>
 
-Business Insight
-Helps identify peak business days.
-Supports workforce scheduling.
-Question 17
-Business Question
+<details>
+<summary><b>Q17. What is the monthly revenue trend?</b></summary>
 
-What is the monthly revenue trend?
-
-SQL Query
+```sql
 SELECT
     MONTHNAME(o.date) AS month,
     MONTH(o.date) AS month_number,
-    ROUND(SUM(od.quantity * p.price),2) AS total_revenue
+    ROUND(SUM(od.quantity * p.price), 2) AS total_revenue
 FROM orders o
 JOIN order_details od
-ON o.order_id = od.order_id
+    ON o.order_id = od.order_id
 JOIN pizzas p
-ON od.pizza_id = p.pizza_id
+    ON od.pizza_id = p.pizza_id
 GROUP BY MONTH(o.date), MONTHNAME(o.date)
 ORDER BY month_number;
-Result
+```
 
-Returns monthly revenue.
+**Insight:** Shows seasonal trends for forecasting and budgeting.
+</details>
 
-Business Insight
-Shows seasonal trends.
-Useful for forecasting and budgeting.
-Question 18
-Business Question
+<details>
+<summary><b>Q18. Which month generated the highest revenue?</b></summary>
 
-Which month generated the highest revenue?
-
-SQL Query
+```sql
 SELECT
     MONTHNAME(o.date) AS month,
-    ROUND(SUM(od.quantity * p.price),2) AS total_revenue
+    ROUND(SUM(od.quantity * p.price), 2) AS total_revenue
 FROM orders o
 JOIN order_details od
-ON o.order_id = od.order_id
+    ON o.order_id = od.order_id
 JOIN pizzas p
-ON od.pizza_id = p.pizza_id
+    ON od.pizza_id = p.pizza_id
 GROUP BY MONTH(o.date), MONTHNAME(o.date)
 ORDER BY total_revenue DESC
 LIMIT 1;
-Result
+```
 
-Returns the month with the highest revenue.
+**Insight:** Identifies peak sales periods for seasonal marketing campaigns.
+</details>
 
-Business Insight
-Helps identify peak sales periods.
-Useful for seasonal marketing campaigns.
-Question 19
-Business Question
+<details>
+<summary><b>Q19. What is the cumulative (running) revenue over time?</b></summary>
 
-What is the cumulative (running) revenue over time?
-
-SQL Query
-WITH daily_revenue AS
-(
+```sql
+WITH daily_revenue AS (
     SELECT
         o.date,
         SUM(od.quantity * p.price) AS revenue
     FROM orders o
     JOIN order_details od
-    ON o.order_id = od.order_id
+        ON o.order_id = od.order_id
     JOIN pizzas p
-    ON od.pizza_id = p.pizza_id
+        ON od.pizza_id = p.pizza_id
     GROUP BY o.date
 )
-
 SELECT
     date,
     revenue,
-    SUM(revenue) OVER(ORDER BY date) AS running_revenue
+    SUM(revenue) OVER (ORDER BY date) AS running_revenue
 FROM daily_revenue;
-Result
+```
 
-Returns the cumulative revenue by date.
+**Insight:** Tracks business growth over time — useful for executive dashboards.
+</details>
 
-Business Insight
-Tracks business growth over time.
-Useful for executive dashboards.
-Question 20
-Business Question
+<details>
+<summary><b>Q20. Calculate month-over-month revenue growth.</b></summary>
 
-Calculate month-over-month revenue growth.
-
-SQL Query
-WITH monthly_revenue AS
-(
+```sql
+WITH monthly_revenue AS (
     SELECT
         MONTH(date) AS month_no,
         MONTHNAME(date) AS month_name,
         SUM(od.quantity * p.price) AS revenue
     FROM orders o
     JOIN order_details od
-    ON o.order_id = od.order_id
+        ON o.order_id = od.order_id
     JOIN pizzas p
-    ON od.pizza_id = p.pizza_id
+        ON od.pizza_id = p.pizza_id
     GROUP BY MONTH(date), MONTHNAME(date)
 )
-
 SELECT
     month_name,
     revenue,
-    LAG(revenue) OVER(ORDER BY month_no) AS previous_month_revenue,
+    LAG(revenue) OVER (ORDER BY month_no) AS previous_month_revenue,
     ROUND(
-        (
-            revenue -
-            LAG(revenue) OVER(ORDER BY month_no)
-        ) * 100 /
-        LAG(revenue) OVER(ORDER BY month_no),
+        (revenue - LAG(revenue) OVER (ORDER BY month_no)) * 100 /
+        LAG(revenue) OVER (ORDER BY month_no),
         2
     ) AS growth_percentage
 FROM monthly_revenue;
-Result
+```
 
-Calculates month-over-month revenue growth percentage.
+**Insight:** Measures growth trends and evaluates sales performance over time.
+</details>
 
-Business Insight
-Measures business growth trends.
-Helps evaluate sales performance over time.
+---
 
+## Part 3 — Advanced Analytics (Q21–40)
 
-Question 21
-Business Question
+<details>
+<summary><b>Q21. Which pizza categories perform above the overall average revenue?</b></summary>
 
-Which pizza categories perform above the overall average revenue?
-
-SQL Query
-WITH category_revenue AS
-(
+```sql
+WITH category_revenue AS (
     SELECT
         pt.category,
         SUM(od.quantity * p.price) AS revenue
@@ -521,30 +464,20 @@ WITH category_revenue AS
         ON p.pizza_type_id = pt.pizza_type_id
     GROUP BY pt.category
 )
-
 SELECT *
 FROM category_revenue
-WHERE revenue >
-(
-    SELECT AVG(revenue)
-    FROM category_revenue
-)
+WHERE revenue > (SELECT AVG(revenue) FROM category_revenue)
 ORDER BY revenue DESC;
-Result
+```
 
-Returns the pizza categories whose revenue is higher than the average category revenue.
+**Insight:** Identifies high-performing categories for management focus.
+</details>
 
-Business Insight
-Identifies high-performing categories.
-Helps management focus on profitable product categories.
-Question 22
-Business Question
+<details>
+<summary><b>Q22. Find the Top 3 highest revenue-generating pizzas within each category.</b></summary>
 
-Find the Top 3 highest revenue-generating pizzas within each category.
-
-SQL Query
-WITH pizza_revenue AS
-(
+```sql
+WITH pizza_revenue AS (
     SELECT
         pt.category,
         pt.name,
@@ -556,73 +489,57 @@ WITH pizza_revenue AS
         ON p.pizza_type_id = pt.pizza_type_id
     GROUP BY pt.category, pt.name
 )
-
 SELECT *
-FROM
-(
+FROM (
     SELECT *,
-           RANK() OVER(PARTITION BY category ORDER BY revenue DESC) AS ranking
+           RANK() OVER (PARTITION BY category ORDER BY revenue DESC) AS ranking
     FROM pizza_revenue
 ) t
 WHERE ranking <= 3;
-Result
+```
 
-Returns the top three revenue-generating pizzas within each category.
+**Insight:** Surfaces the best sellers within every category for targeted promotions.
+</details>
 
-Business Insight
-Identifies the best-selling products in every category.
-Useful for targeted promotions and menu optimization.
-Question 23
-Business Question
+<details>
+<summary><b>Q23. Rank pizza sizes based on total revenue.</b></summary>
 
-Rank pizza sizes based on total revenue.
-
-SQL Query
+```sql
 SELECT
     p.size,
     SUM(od.quantity * p.price) AS revenue,
-    RANK() OVER(
-        ORDER BY SUM(od.quantity * p.price) DESC
-    ) AS revenue_rank
+    RANK() OVER (ORDER BY SUM(od.quantity * p.price) DESC) AS revenue_rank
 FROM pizzas p
 JOIN order_details od
     ON p.pizza_id = od.pizza_id
 GROUP BY p.size;
-Result
+```
 
-Ranks all pizza sizes based on generated revenue.
+**Insight:** Reveals the most profitable size to inform pricing strategy.
+</details>
 
-Business Insight
-Reveals the most profitable pizza size.
-Helps optimize pricing strategies.
-Question 24
-Business Question
+<details>
+<summary><b>Q24. Which pizza size has the highest average selling price?</b></summary>
 
-Which pizza size has the highest average selling price?
-
-SQL Query
+```sql
 SELECT
     size,
-    ROUND(AVG(price),2) AS average_price
+    ROUND(AVG(price), 2) AS average_price
 FROM pizzas
 GROUP BY size
 ORDER BY average_price DESC;
-Result
+```
 
-Returns the average selling price for each pizza size.
+**Insight:** Helps understand pricing across sizes to support pricing decisions.
+</details>
 
-Business Insight
-Helps understand pricing across sizes.
-Supports pricing strategy decisions.
-Question 25
-Business Question
+<details>
+<summary><b>Q25. Which pizza category has the highest average order quantity?</b></summary>
 
-Which pizza category has the highest average order quantity?
-
-SQL Query
+```sql
 SELECT
     pt.category,
-    ROUND(AVG(od.quantity),2) AS average_quantity
+    ROUND(AVG(od.quantity), 2) AS average_quantity
 FROM pizzas p
 JOIN order_details od
     ON p.pizza_id = od.pizza_id
@@ -630,19 +547,15 @@ JOIN pizza_types pt
     ON p.pizza_type_id = pt.pizza_type_id
 GROUP BY pt.category
 ORDER BY average_quantity DESC;
-Result
+```
 
-Returns the average order quantity for each category.
+**Insight:** Indicates ordering patterns useful for production planning.
+</details>
 
-Business Insight
-Indicates customer ordering patterns.
-Useful for production planning.
-Question 26
-Business Question
+<details>
+<summary><b>Q26. Find pizzas that were never ordered.</b></summary>
 
-Find pizzas that were never ordered.
-
-SQL Query
+```sql
 SELECT
     pt.name,
     p.size,
@@ -653,19 +566,15 @@ JOIN pizza_types pt
 LEFT JOIN order_details od
     ON p.pizza_id = od.pizza_id
 WHERE od.pizza_id IS NULL;
-Result
+```
 
-Returns pizzas that have never been sold.
+**Insight:** Identifies underperforming menu items for cleanup or optimization.
+</details>
 
-Business Insight
-Identifies underperforming menu items.
-Useful for menu cleanup and optimization.
-Question 27
-Business Question
+<details>
+<summary><b>Q27. Which orders contain more than five pizzas?</b></summary>
 
-Which orders contain more than five pizzas?
-
-SQL Query
+```sql
 SELECT
     order_id,
     SUM(quantity) AS total_pizzas
@@ -673,41 +582,32 @@ FROM order_details
 GROUP BY order_id
 HAVING SUM(quantity) > 5
 ORDER BY total_pizzas DESC;
-Result
+```
 
-Returns orders containing more than five pizzas.
+**Insight:** Identifies bulk orders for customer segmentation and discount strategies.
+</details>
 
-Business Insight
-Helps identify bulk orders.
-Useful for customer segmentation and bulk discount strategies.
-Question 28
-Business Question
+<details>
+<summary><b>Q28. What is the average revenue generated per pizza sold?</b></summary>
 
-What is the average revenue generated per pizza sold?
-
-SQL Query
+```sql
 SELECT
     ROUND(
-        SUM(od.quantity * p.price) /
-        SUM(od.quantity),
+        SUM(od.quantity * p.price) / SUM(od.quantity),
         2
     ) AS average_revenue_per_pizza
 FROM pizzas p
 JOIN order_details od
     ON p.pizza_id = od.pizza_id;
-Result
+```
 
-Returns the average revenue generated for each pizza sold.
+**Insight:** Measures the average monetary value of one pizza sold; helps evaluate pricing effectiveness.
+</details>
 
-Business Insight
-Measures the average monetary value of one pizza sold.
-Helps evaluate pricing effectiveness.
-Question 29
-Business Question
+<details>
+<summary><b>Q29. Which pizza generated the least revenue?</b></summary>
 
-Which pizza generated the least revenue?
-
-SQL Query
+```sql
 SELECT
     pt.name,
     SUM(od.quantity * p.price) AS revenue
@@ -719,19 +619,15 @@ JOIN pizza_types pt
 GROUP BY pt.name
 ORDER BY revenue ASC
 LIMIT 1;
-Result
+```
 
-Returns the pizza with the lowest revenue.
+**Insight:** Highlights low-performing products for menu optimization.
+</details>
 
-Business Insight
-Highlights low-performing products.
-Supports menu optimization decisions.
-Question 30
-Business Question
+<details>
+<summary><b>Q30. Which pizza category generated the least revenue?</b></summary>
 
-Which pizza category generated the least revenue?
-
-SQL Query
+```sql
 SELECT
     pt.category,
     SUM(od.quantity * p.price) AS revenue
@@ -743,278 +639,239 @@ JOIN pizza_types pt
 GROUP BY pt.category
 ORDER BY revenue ASC
 LIMIT 1;
+```
 
+**Insight:** Flags the weakest category for review or repositioning.
+</details>
 
-Question 31
-Business Question
+<details>
+<summary><b>Q31. Which pizza size generated the least revenue?</b></summary>
 
-Which pizza size generated the least revenue?
-
-SQL Query
+```sql
 SELECT
     p.size,
-    ROUND(SUM(od.quantity * p.price),2) AS total_revenue
+    ROUND(SUM(od.quantity * p.price), 2) AS total_revenue
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 GROUP BY p.size
 ORDER BY total_revenue ASC
 LIMIT 1;
-Result
+```
 
-Returns the pizza size that generated the lowest revenue.
+**Insight:** Identifies underperforming sizes to optimize inventory and pricing.
+</details>
 
-Business Insight
-Identifies underperforming pizza sizes.
-Helps optimize inventory and pricing decisions.
-Question 32
-Business Question
+<details>
+<summary><b>Q32. What is the revenue distribution across pizza sizes?</b></summary>
 
-What is the revenue distribution across pizza sizes?
-
-SQL Query
+```sql
 SELECT
     p.size,
-    ROUND(SUM(od.quantity * p.price),2) AS total_revenue,
+    ROUND(SUM(od.quantity * p.price), 2) AS total_revenue,
     ROUND(
         SUM(od.quantity * p.price) * 100 /
         (
             SELECT SUM(od2.quantity * p2.price)
             FROM pizzas p2
             JOIN order_details od2
-            ON p2.pizza_id = od2.pizza_id
+                ON p2.pizza_id = od2.pizza_id
         ),
         2
     ) AS revenue_percentage
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 GROUP BY p.size
 ORDER BY total_revenue DESC;
-Result
+```
 
-Returns revenue and percentage contribution of each pizza size.
+**Insight:** Shows which sizes contribute most, revealing customer purchasing preferences.
+</details>
 
-Business Insight
-Shows which pizza sizes contribute the most revenue.
-Helps management understand customer purchasing preferences.
-Question 33
-Business Question
+<details>
+<summary><b>Q33. Compare revenue from Classic pizzas versus all other categories.</b></summary>
 
-Compare revenue generated by Classic pizzas versus all other categories.
-
-SQL Query
+```sql
 SELECT
     CASE
-        WHEN pt.category = 'Classic'
-        THEN 'Classic'
+        WHEN pt.category = 'Classic' THEN 'Classic'
         ELSE 'Other Categories'
     END AS pizza_group,
-    ROUND(SUM(od.quantity * p.price),2) AS total_revenue
+    ROUND(SUM(od.quantity * p.price), 2) AS total_revenue
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 JOIN pizza_types pt
-ON p.pizza_type_id = pt.pizza_type_id
+    ON p.pizza_type_id = pt.pizza_type_id
 GROUP BY pizza_group;
-Result
+```
 
-Compares revenue from the Classic category with all remaining categories.
+**Insight:** Evaluates whether Classic pizzas dominate sales — useful for marketing strategy.
+</details>
 
-Business Insight
-Evaluates whether Classic pizzas dominate sales.
-Useful for marketing strategy.
-Question 34
-Business Question
+<details>
+<summary><b>Q34. Which pizza category contributes the highest percentage of total orders?</b></summary>
 
-Which pizza category contributes the highest percentage of total orders?
-
-SQL Query
+```sql
 SELECT
     pt.category,
     COUNT(DISTINCT od.order_id) AS total_orders,
     ROUND(
         COUNT(DISTINCT od.order_id) * 100 /
-        (
-            SELECT COUNT(DISTINCT order_id)
-            FROM order_details
-        ),
+        (SELECT COUNT(DISTINCT order_id) FROM order_details),
         2
     ) AS order_percentage
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 JOIN pizza_types pt
-ON p.pizza_type_id = pt.pizza_type_id
+    ON p.pizza_type_id = pt.pizza_type_id
 GROUP BY pt.category
 ORDER BY order_percentage DESC;
-Result
+```
 
-Returns the percentage contribution of each pizza category to total orders.
+**Insight:** Identifies the most frequently ordered category to support demand forecasting.
+</details>
 
-Business Insight
-Identifies the most frequently ordered category.
-Supports demand forecasting.
-Question 35
-Business Question
+<details>
+<summary><b>Q35. Which pizza sizes are most popular during peak hours?</b></summary>
 
-Which pizza sizes are most popular during peak hours?
-
-SQL Query
+```sql
 SELECT
     p.size,
     HOUR(o.time) AS order_hour,
     SUM(od.quantity) AS pizzas_sold
 FROM orders o
 JOIN order_details od
-ON o.order_id = od.order_id
+    ON o.order_id = od.order_id
 JOIN pizzas p
-ON od.pizza_id = p.pizza_id
+    ON od.pizza_id = p.pizza_id
 GROUP BY p.size, HOUR(o.time)
 ORDER BY pizzas_sold DESC;
-Result
+```
 
-Returns pizza sizes with the highest sales during each hour.
+**Insight:** Helps allocate kitchen resources and staffing during peak periods.
+</details>
 
-Business Insight
-Helps allocate kitchen resources during peak periods.
-Useful for staffing decisions.
-Question 36
-Business Question
+<details>
+<summary><b>Q36. Which category has the widest variety of pizzas?</b></summary>
 
-Which category has the widest variety of pizzas?
-
-SQL Query
+```sql
 SELECT
     category,
     COUNT(*) AS total_pizza_types
 FROM pizza_types
 GROUP BY category
 ORDER BY total_pizza_types DESC;
-Result
+```
 
-Returns the number of pizza varieties available in each category.
+**Insight:** Shows product diversity to help evaluate menu balance.
+</details>
 
-Business Insight
-Shows product diversity.
-Helps evaluate menu balance.
-Question 37
-Business Question
+<details>
+<summary><b>Q37. Find the highest-priced pizza in each category.</b></summary>
 
-Find the highest-priced pizza in each category.
-
-SQL Query
-WITH ranked_pizzas AS
-(
+```sql
+WITH ranked_pizzas AS (
     SELECT
         pt.category,
         pt.name,
         p.size,
         p.price,
-        RANK() OVER(
-            PARTITION BY pt.category
-            ORDER BY p.price DESC
-        ) AS ranking
+        RANK() OVER (PARTITION BY pt.category ORDER BY p.price DESC) AS ranking
     FROM pizzas p
     JOIN pizza_types pt
-    ON p.pizza_type_id = pt.pizza_type_id
+        ON p.pizza_type_id = pt.pizza_type_id
 )
-
 SELECT *
 FROM ranked_pizzas
 WHERE ranking = 1;
-Result
+```
 
-Returns the most expensive pizza from every category.
+**Insight:** Identifies premium menu items for pricing analysis.
+</details>
 
-Business Insight
-Helps identify premium menu items.
-Useful for pricing analysis.
-Question 38
-Business Question
+<details>
+<summary><b>Q38. Find the lowest-priced pizza in each category.</b></summary>
 
-Find the lowest-priced pizza in each category.
-
-SQL Query
-WITH ranked_pizzas AS
-(
+```sql
+WITH ranked_pizzas AS (
     SELECT
         pt.category,
         pt.name,
         p.size,
         p.price,
-        RANK() OVER(
-            PARTITION BY pt.category
-            ORDER BY p.price ASC
-        ) AS ranking
+        RANK() OVER (PARTITION BY pt.category ORDER BY p.price ASC) AS ranking
     FROM pizzas p
     JOIN pizza_types pt
-    ON p.pizza_type_id = pt.pizza_type_id
+        ON p.pizza_type_id = pt.pizza_type_id
 )
-
 SELECT *
 FROM ranked_pizzas
 WHERE ranking = 1;
-Result
+```
 
-Returns the least expensive pizza from each category.
+**Insight:** Identifies budget-friendly options useful for value-menu planning.
+</details>
 
-Business Insight
-Helps identify budget-friendly options.
-Useful for value-menu planning.
-Question 39
-Business Question
+<details>
+<summary><b>Q39. Which pizzas have prices higher than the overall average pizza price?</b></summary>
 
-Which pizzas have prices higher than the overall average pizza price?
-
-SQL Query
+```sql
 SELECT
     pt.name,
     p.size,
     p.price
 FROM pizzas p
 JOIN pizza_types pt
-ON p.pizza_type_id = pt.pizza_type_id
-WHERE p.price >
-(
-    SELECT AVG(price)
-    FROM pizzas
-)
+    ON p.pizza_type_id = pt.pizza_type_id
+WHERE p.price > (SELECT AVG(price) FROM pizzas)
 ORDER BY p.price DESC;
-Result
+```
 
-Returns pizzas priced above the average selling price.
+**Insight:** Identifies premium-priced products for pricing strategy and competitor analysis.
+</details>
 
-Business Insight
-Identifies premium-priced products.
-Useful for pricing strategy and competitor analysis.
-Question 40
-Business Question
+<details>
+<summary><b>Q40. Rank pizza categories by Average Order Value (AOV).</b></summary>
 
-Rank pizza categories by Average Order Value (AOV).
-
-SQL Query
+```sql
 SELECT
     pt.category,
-    ROUND(AVG(od.quantity * p.price),2) AS average_order_value,
-    RANK() OVER(
-        ORDER BY AVG(od.quantity * p.price) DESC
-    ) AS category_rank
+    ROUND(AVG(od.quantity * p.price), 2) AS average_order_value,
+    RANK() OVER (ORDER BY AVG(od.quantity * p.price) DESC) AS category_rank
 FROM pizzas p
 JOIN order_details od
-ON p.pizza_id = od.pizza_id
+    ON p.pizza_id = od.pizza_id
 JOIN pizza_types pt
-ON p.pizza_type_id = pt.pizza_type_id
+    ON p.pizza_type_id = pt.pizza_type_id
 GROUP BY pt.category;
-Result
+```
 
-Ranks pizza categories based on their Average Order Value.
+**Insight:** Highlights categories generating higher revenue per order — supports pricing and upselling strategy.
+</details>
 
-Business Insight
-Highlights categories generating higher revenue per order.
-Supports pricing, upselling, and product strategy.
+---
+
+## 💡 Key Business Insights Summary
+
+- **Revenue KPIs** (total revenue, AOV, pizzas/order) establish the baseline health of the business.
+- **Category & size breakdowns** reveal where revenue and volume concentrate, guiding inventory and pricing.
+- **Time-based analysis** (hourly, daily, monthly trends, running totals, MoM growth) supports staffing and forecasting decisions.
+- **Advanced ranking (CTEs + window functions)** surfaces top/bottom performers at both the overall and per-category level.
+- **Outlier detection** (pizzas never ordered, bulk orders, above/below-average pricing) flags menu cleanup and promotion opportunities.
+
+## 🚀 How to Use
+
+1. Set up a MySQL 8.0 instance and load the Pizza Sales dataset (`orders`, `order_details`, `pizzas`, `pizza_types` tables).
+2. Clone this repository.
+3. Run any query directly in MySQL Workbench or your preferred SQL client.
+4. Adjust `LIMIT`, `GROUP BY`, or date filters to explore further.
 
 
 
 
+---
 
+⭐ If you found this project useful, consider giving it a star on GitHub!
